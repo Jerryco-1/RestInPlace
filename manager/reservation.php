@@ -219,3 +219,43 @@ if ($action === 'edit' && $id) {
     $edit_plot = db_fetch_one('SELECT id,plot_code FROM plots WHERE id=?', [$edit_res['plot_id']]);
     }
 }
+
+
+// Available plots — no price column
+$plots_list = db_fetch_all('SELECT id,plot_code FROM plots WHERE status="available" ORDER BY plot_code');
+if ($action === 'edit' && $edit_plot) {
+    $exists = array_filter($plots_list, fn($p) => $p['id'] == $edit_plot['id']);
+    if (!$exists) array_unshift($plots_list, $edit_plot);
+}
+
+// List filters
+$f_status = clean($_GET['status'] ?? '');
+$f_q      = clean($_GET['q']      ?? '');
+$where    = '1=1';
+$params   = [];
+if ($f_status) { $where .= ' AND r.status=?'; $params[] = $f_status; }
+if ($f_q) {
+    $like = '%' . $f_q . '%';
+    $where .= ' AND (c.full_name LIKE ? OR r.reservation_no LIKE ?)';
+    $params[] = $like;
+    $params[] = $like;
+}
+
+$list = db_fetch_all("
+    SELECT r.id, r.reservation_no, r.reservation_date, r.status, r.total_amount, r.balance,
+           c.full_name AS client_name, p.plot_code
+    FROM   reservations r
+    JOIN   clients c ON c.id = r.client_id
+    JOIN   plots   p ON p.id = r.plot_id
+    WHERE  {$where}
+    ORDER  BY r.created_at DESC", $params);
+
+require __DIR__ . '/../includes/header.php';
+?>
+
+<div class="page-header">
+  <div><h2>Reservations</h2><p>Plot reservations, payments, and burials.</p></div>
+  <a href="?action=new" class="btn btn-primary">+ New Reservation</a>
+</div>
+
+<?php if ($error): ?><div class="alert alert-error"><?= h($error) ?></div><?php endif; ?>
