@@ -29,3 +29,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 }
+
+
+
+$msg_map = [
+    'session_expired' => 'Your session expired. Please log in again.',
+];
+$info = $msg_map[$_GET['msg'] ?? ''] ?? '';
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login — <?= APP_NAME ?></title>
+<link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/style.css">
+</head>
+<body>
+<div class="login-wrap">
+  <div class="login-box">
+    <div class="login-logo">
+      <h1>⚰ <?= APP_NAME ?></h1>
+      <p>Sign in to continue</p>
+    </div>
