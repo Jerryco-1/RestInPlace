@@ -11,3 +11,72 @@ $page_title = 'Reservations';
 $action = clean($_GET['action'] ?? 'list');
 $id     = (int)($_GET['id'] ?? 0);
 $error  = '';
+
+
+
+// ════════════════════════════════════════════════════════════
+// POST: NEW / EDIT RESERVATION
+// ════════════════════════════════════════════════════════════
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['_form'] ?? '') === 'reservation') {
+    csrf_verify();
+    $post_id    = (int)($_POST['id']               ?? 0);
+    $plot_id    = (int)($_POST['plot_id']          ?? 0);
+    $res_date   = clean($_POST['reservation_date'] ?? '');
+    $total      = (float)($_POST['total_amount']   ?? 0);
+    $notes      = clean($_POST['notes']            ?? '');
+    $cl_name    = clean($_POST['client_name']      ?? '');
+    $cl_contact = clean($_POST['client_contact']   ?? '');
+    $cl_email   = clean($_POST['client_email']     ?? '');
+    $cl_address = clean($_POST['client_address']   ?? '');
+
+    if (!$cl_name || !$plot_id || !$res_date || $total <= 0) {
+        $error = 'Client name, plot, date, and total amount are required.';
+    } else {
+        if ($post_id) {
+            $res = db_fetch_one('SELECT * FROM reservations WHERE id=?', [$post_id]);
+            if ($res) {
+                db_query(
+                    'UPDATE clients SET full_name=?,contact_number=?,email=?,address=? WHERE id=?',
+                    [$cl_name, $cl_contact, $cl_email, $cl_address, $res['client_id']]
+                );
+                db_query(
+                    'UPDATE reservations SET plot_id=?,reservation_date=?,total_amount=?,notes=? WHERE id=?',
+                    [$plot_id, $res_date, $total, $notes, $post_id]
+                );
+                audit_log('update_reservation', 'reservations', 'Updated reservation #' . $post_id);
+                redirect(BASE_URL . '/manager/reservations.php?action=view&id=' . $post_id, 'success', 'Reservation updated.');
+            }
+        } else {
+            $plot = db_fetch_one('SELECT * FROM plots WHERE id=? AND status="available"', [$plot_id]);
+            if (!$plot) {
+                $error = 'Selected plot is not available.';
+            } else {
+                // Find or create client by name + contact
+                $client = db_fetch_one(
+                    'SELECT id FROM clients WHERE full_name=? AND contact_number=? LIMIT 1',
+                    [$cl_name, $cl_contact]
+                );
+                if ($client) {
+                    $client_id = $client['id'];
+                    db_query('UPDATE clients SET email=?,address=? WHERE id=?', [$cl_email, $cl_address, $client_id]);
+                } else {
+                    db_query(
+                        'INSERT INTO clients (full_name,contact_number,email,address) VALUES (?,?,?,?)',
+                        [$cl_name, $cl_contact, $cl_email, $cl_address]
+                    );
+                    $client_id = db_last_id();
+                }
+                $res_no = generate_reservation_no();
+                db_query(
+                    'INSERT INTO reservations (reservation_no,client_id,plot_id,reserved_by,reservation_date,total_amount,amount_paid,status,notes)
+                     VALUES (?,?,?,?,?,?,0,"pending_payment",?)',
+                    [$res_no, $client_id, $plot_id, $_SESSION['user_id'], $res_date, $total, $notes]
+                );
+                $new_id = db_last_id();
+                db_query('UPDATE plots SET status="reserved" WHERE id=?', [$plot_id]);
+                audit_log('add_reservation', 'reservations', 'New reservation ' . $res_no);
+                redirect(BASE_URL . '/manager/reservations.php?action=view&id=' . $new_id, 'success', 'Reservation created: ' . $res_no);
+            }
+        }
+    }
+}
