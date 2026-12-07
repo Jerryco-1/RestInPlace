@@ -60,3 +60,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['_form'] ?? '') === 'user')
         }
     }
 }
+
+
+
+// ── Toggle active (POST + CSRF) ──────────────────────────────
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['_form'] ?? '') === 'toggle') {
+    csrf_verify();
+    $tog_id = (int)($_POST['toggle_id'] ?? 0);
+    if ($tog_id && $tog_id !== (int)$_SESSION['user_id']) {
+        $u = db_fetch_one('SELECT id, is_active, username FROM users WHERE id=?', [$tog_id]);
+        if ($u) {
+            $new = $u['is_active'] ? 0 : 1;
+            db_query('UPDATE users SET is_active=? WHERE id=?', [$new, $tog_id]);
+            audit_log('toggle_user', 'users', ($new ? 'Activated' : 'Deactivated') . ' user ' . $u['username']);
+            redirect(BASE_URL . '/admin/users.php', 'success', 'User status updated.');
+        }
+    }
+    redirect(BASE_URL . '/admin/users.php', 'error', 'Cannot deactivate yourself.');
+}
