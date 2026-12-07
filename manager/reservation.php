@@ -156,3 +156,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['_form'] ?? '') === 'burial
         redirect(BASE_URL . '/manager/reservations.php?action=view&id=' . $res_id, 'error', 'Burial save failed: ' . $e->getMessage());
     }
 }
+
+
+
+// ════════════════════════════════════════════════════════════
+// POST: CANCEL
+// ════════════════════════════════════════════════════════════
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['_form'] ?? '') === 'cancel') {
+    csrf_verify();
+    $res_id = (int)($_POST['reservation_id'] ?? 0);
+    $res = db_fetch_one('SELECT * FROM reservations WHERE id=?', [$res_id]);
+    if ($res && !in_array($res['status'], ['cancelled', 'completed'])) {
+        db_query('UPDATE reservations SET status="cancelled" WHERE id=?', [$res_id]);
+        db_query('UPDATE plots SET status="available" WHERE id=?', [$res['plot_id']]);
+        audit_log('cancel_reservation', 'reservations', 'Cancelled reservation #' . $res_id);
+        redirect(BASE_URL . '/manager/reservations.php', 'success', 'Reservation cancelled.');
+    }
+    redirect(BASE_URL . '/manager/reservations.php', 'error', 'Cannot cancel this reservation.');
+}
