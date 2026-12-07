@@ -63,3 +63,32 @@ require __DIR__ . '/../includes/header.php';
     </div>
   </div>
 </form>
+
+<div class="card">
+  <div class="card-header">
+    <h3>Log Entries (<?= number_format($total) ?> total)</h3>
+    <span class="text-muted">Page <?= $page ?> of <?= $pages ?></span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Timestamp</th><th>User</th><th>Action</th><th>Module</th><th>Description</th><th>IP</th></tr>
+      </thead>
+      <tbody>
+        <?php if (!$logs): ?>
+          <tr><td colspan="6" class="text-muted" style="text-align:center;padding:20px;">No log entries found.</td></tr>
+        <?php endif; ?>
+        <?php foreach ($logs as $log): ?>
+        <tr>
+          <td class="nowrap text-muted" style="font-size:12px;"><?= h($log['created_at']) ?></td>
+          <td><?= h($log['username']) ?></td>
+          <td><code style="font-size:11px;background:#f3f4f6;padding:2px 6px;border-radius:4px;"><?= h($log['action']) ?></code></td>
+          <td><?= h($log['module']) ?></td>
+          <td><?= h($log['description']) ?></td>
+          <td class="text-muted" style="font-size:12px;"><?= h($log['ip_address']) ?></td>
+        </tr>
+        <?php endforeach; ?>
+      </tbody>
+    </table>
+  </div>
+</div>
