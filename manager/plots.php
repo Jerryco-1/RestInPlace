@@ -123,3 +123,25 @@ require __DIR__ . '/../includes/header.php';
   </div>
 </div>
 <?php endif; ?>
+
+
+
+<!-- Filter bar -->
+<form method="get" class="filter-bar">
+  <div class="form-group">
+    <label>Status</label>
+    <select name="status">
+      <option value="">All</option>
+      <?php foreach (['available','reserved','occupied','maintenance'] as $s): ?>
+        <option value="<?= $s ?>" <?= $f_status === $s ? 'selected' : '' ?>><?= ucfirst($s) ?></option>
+      <?php endforeach; ?>
+    </select>
+  </div>
+  <div class="form-group" style="justify-content:flex-end;">
+    <label>&nbsp;</label>
+    <div style="display:flex;gap:6px;">
+      <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+      <a href="?" class="btn btn-secondary btn-sm">Clear</a>
+    </div>
+  </div>
+</form>
