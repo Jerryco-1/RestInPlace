@@ -28,3 +28,10 @@ $pages = max(1, (int)ceil($total / $per_page));
 $logs = db_fetch_all("SELECT * FROM audit_log WHERE {$where} ORDER BY created_at DESC LIMIT {$per_page} OFFSET {$offset}", $params);
 
 $modules = db_fetch_all('SELECT DISTINCT module FROM audit_log ORDER BY module');
+
+require __DIR__ . '/../includes/header.php';
+?>
+
+<div class="page-header">
+  <div><h2>Audit Log</h2><p>Full history of all system actions.</p></div>
+</div>
