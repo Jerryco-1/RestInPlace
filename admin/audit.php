@@ -92,3 +92,24 @@ require __DIR__ . '/../includes/header.php';
     </table>
   </div>
 </div>
+
+<!-- Pagination -->
+<?php if ($pages > 1): ?>
+<div class="pagination">
+  <?php if ($page > 1): ?>
+    <a href="?p=<?= $page-1 ?>&user=<?= h($f_user) ?>&module=<?= h($f_module) ?>&date=<?= h($f_date) ?>">← Prev</a>
+  <?php endif; ?>
+  <?php for ($i = max(1, $page-2); $i <= min($pages, $page+2); $i++): ?>
+    <?php if ($i === $page): ?>
+      <span class="current"><?= $i ?></span>
+    <?php else: ?>
+      <a href="?p=<?= $i ?>&user=<?= h($f_user) ?>&module=<?= h($f_module) ?>&date=<?= h($f_date) ?>"><?= $i ?></a>
+    <?php endif; ?>
+  <?php endfor; ?>
+  <?php if ($page < $pages): ?>
+    <a href="?p=<?= $page+1 ?>&user=<?= h($f_user) ?>&module=<?= h($f_module) ?>&date=<?= h($f_date) ?>">Next →</a>
+  <?php endif; ?>
+</div>
+<?php endif; ?>
+
+<?php require __DIR__ . '/../includes/footer.php'; ?>
