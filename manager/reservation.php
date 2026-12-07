@@ -174,3 +174,48 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['_form'] ?? '') === 'cancel
     }
     redirect(BASE_URL . '/manager/reservations.php', 'error', 'Cannot cancel this reservation.');
 }
+
+
+
+// ════════════════════════════════════════════════════════════
+// LOAD DATA for VIEW / EDIT
+// ════════════════════════════════════════════════════════════
+$view_res      = null;
+$payments_list = [];
+$burial_record = null;
+
+if ($action === 'view' && $id) {
+    $view_res = db_fetch_one('
+        SELECT r.*, c.full_name AS client_name, c.contact_number, c.email, c.address AS client_address,
+               p.plot_code,
+               u.full_name AS reserved_by_name
+        FROM   reservations r
+        JOIN   clients c ON c.id = r.client_id
+        JOIN   plots   p ON p.id = r.plot_id
+        JOIN   users   u ON u.id = r.reserved_by
+        WHERE  r.id = ?', [$id]);
+
+    if ($view_res) {
+        $payments_list = db_fetch_all('
+            SELECT pay.*, u.full_name AS recorded_by_name
+            FROM   payments pay
+            JOIN   users u ON u.id = pay.recorded_by
+            WHERE  pay.reservation_id = ?
+            ORDER  BY pay.payment_date DESC', [$id]);
+
+        $burial_record = db_fetch_one('SELECT * FROM burials WHERE reservation_id=? LIMIT 1', [$id]);
+    }
+}
+
+$edit_res  = null;
+$edit_plot = null;
+if ($action === 'edit' && $id) {
+    $edit_res = db_fetch_one('
+        SELECT r.*, c.full_name AS client_name, c.contact_number, c.email, c.address AS client_address
+        FROM   reservations r
+        JOIN   clients c ON c.id = r.client_id
+        WHERE  r.id = ?', [$id]);
+    if ($edit_res) {
+    $edit_plot = db_fetch_one('SELECT id,plot_code FROM plots WHERE id=?', [$edit_res['plot_id']]);
+    }
+}
