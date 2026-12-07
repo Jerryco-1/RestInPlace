@@ -502,6 +502,7 @@ textarea { resize: vertical; min-height: 80px; }
 .nowrap { white-space: nowrap; }
 
 /* ── Responsive ── */
+
 @media (max-width: 768px) {
   .topnav { height: auto; flex-wrap: wrap; padding: 10px 16px; gap: 8px; }
   .topnav-brand { margin-right: 0; }
