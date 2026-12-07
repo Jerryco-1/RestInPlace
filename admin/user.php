@@ -97,3 +97,61 @@ require __DIR__ . '/../includes/header.php';
 </div>
 
 <?php if ($error): ?><div class="alert alert-error"><?= h($error) ?></div><?php endif; ?>
+
+    
+
+<?php if ($action === 'new' || $action === 'edit'): ?>
+<div class="card mb-2">
+  <div class="card-header"><h3><?= $action === 'edit' ? 'Edit User' : 'Add New User' ?></h3></div>
+  <div class="card-body">
+    <?php $u = $edit_user ?? []; ?>
+    <form method="post">
+      <?= csrf_field() ?>
+      <input type="hidden" name="_form" value="user">
+      <input type="hidden" name="id" value="<?= h($u['id'] ?? 0) ?>">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Username *</label>
+          <input type="text" name="username" value="<?= h($u['username'] ?? '') ?>" required autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label>Full Name *</label>
+          <input type="text" name="full_name" value="<?= h($u['full_name'] ?? '') ?>" required>
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" name="email" value="<?= h($u['email'] ?? '') ?>">
+        </div>
+        <div class="form-group">
+          <label>Role</label>
+          <select name="role">
+            <option value="manager" <?= ($u['role'] ?? 'manager') === 'manager' ? 'selected' : '' ?>>Manager</option>
+            <option value="admin"   <?= ($u['role'] ?? '') === 'admin' ? 'selected' : '' ?>>Admin</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Password <?= $action === 'edit' ? '(leave blank to keep current)' : '*' ?></label>
+          <input type="password" name="password" autocomplete="new-password"
+                 placeholder="<?= $action === 'edit' ? 'Enter to change…' : 'Min 6 characters' ?>">
+        </div>
+        <div class="form-group">
+          <label>Confirm Password</label>
+          <input type="password" name="password2" autocomplete="new-password">
+        </div>
+        <?php if ($action === 'edit'): ?>
+        <div class="form-group">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+            <input type="checkbox" name="is_active" value="1" <?= ($u['is_active'] ?? 1) ? 'checked' : '' ?>>
+            Account Active
+          </label>
+        </div>
+        <?php endif; ?>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Save User</button>
+        <a href="<?= BASE_URL ?>/admin/users.php" class="btn btn-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+<?php endif; ?>
