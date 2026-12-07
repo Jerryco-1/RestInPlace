@@ -15,3 +15,8 @@ $f_date    = clean($_GET['date']   ?? '');
 $page     = max(1, (int)($_GET['p'] ?? 1));
 $per_page = 50;
 $offset   = ($page - 1) * $per_page;
+
+$where = '1=1'; $params = [];
+if ($f_user)   { $where .= ' AND username LIKE ?'; $params[] = '%'.$f_user.'%'; }
+if ($f_module) { $where .= ' AND module=?'; $params[] = $f_module; }
+if ($f_date)   { $where .= ' AND DATE(created_at)=?'; $params[] = $f_date; }
