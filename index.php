@@ -52,3 +52,13 @@ $info = $msg_map[$_GET['msg'] ?? ''] ?? '';
       <h1>⚰ <?= APP_NAME ?></h1>
       <p>Sign in to continue</p>
     </div>
+
+    
+
+    <?php if ($info): ?>
+      <div class="alert alert-warning"><?= h($info) ?></div>
+    <?php endif; ?>
+
+    <?php if ($error): ?>
+      <div class="alert alert-error"><?= h($error) ?></div>
+    <?php endif; ?>
