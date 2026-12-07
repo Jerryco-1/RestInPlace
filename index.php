@@ -62,3 +62,22 @@ $info = $msg_map[$_GET['msg'] ?? ''] ?? '';
     <?php if ($error): ?>
       <div class="alert alert-error"><?= h($error) ?></div>
     <?php endif; ?>
+
+    
+
+    <form method="post" autocomplete="off">
+      <div class="form-group mb-2">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" value="<?= h($_POST['username'] ?? '') ?>"
+               required autofocus placeholder="Enter username">
+      </div>
+
+      <div class="form-group mb-2">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" required placeholder="Enter password">
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;margin-top:8px;">
+        Sign In
+      </button>
+    </form>
