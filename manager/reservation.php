@@ -528,3 +528,68 @@ require __DIR__ . '/../includes/header.php';
     </form>
   </div>
 </div>
+
+
+
+<?php else: ?>
+<!-- ══════════════════════════════════════════
+     LIST
+════════════════════════════════════════════ -->
+<form method="get" class="filter-bar">
+  <div class="form-group">
+    <label>Search</label>
+    <input type="text" name="q" value="<?= h($f_q) ?>" placeholder="Res. no. or client name…">
+  </div>
+  <div class="form-group">
+    <label>Status</label>
+    <select name="status">
+      <option value="">All</option>
+      <?php foreach (['pending_payment','active','completed','cancelled'] as $s): ?>
+        <option value="<?= $s ?>" <?= $f_status === $s ? 'selected' : '' ?>><?= ucfirst(str_replace('_',' ',$s)) ?></option>
+      <?php endforeach; ?>
+    </select>
+  </div>
+  <div class="form-group" style="justify-content:flex-end;">
+    <label>&nbsp;</label>
+    <div style="display:flex;gap:6px;">
+      <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+      <a href="?" class="btn btn-secondary btn-sm">Clear</a>
+    </div>
+  </div>
+</form>
+
+<div class="card">
+  <div class="card-header"><h3>All Reservations (<?= count($list) ?>)</h3></div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Res. No.</th><th>Client</th><th>Plot</th><th>Date</th><th>Total</th><th>Balance</th><th>Status</th><th></th></tr>
+      </thead>
+      <tbody>
+        <?php if (!$list): ?>
+          <tr><td colspan="8" class="text-muted" style="text-align:center;padding:20px;">No reservations found.</td></tr>
+        <?php endif; ?>
+        <?php foreach ($list as $r): ?>
+        <tr>
+          <td class="nowrap"><a href="?action=view&id=<?= $r['id'] ?>"><?= h($r['reservation_no']) ?></a></td>
+          <td><?= h($r['client_name']) ?></td>
+          <td class="nowrap"><?= h($r['plot_code']) ?></td>
+          <td class="nowrap"><?= fmt_date($r['reservation_date']) ?></td>
+          <td class="nowrap"><?= peso($r['total_amount']) ?></td>
+          <td class="nowrap">
+            <?= $r['balance'] > 0
+              ? '<span style="color:#dc2626;">' . peso($r['balance']) . '</span>'
+              : '<span style="color:#16a34a;">Paid</span>' ?>
+          </td>
+          <td><?= reservation_status_badge($r['status']) ?></td>
+          <td><a href="?action=view&id=<?= $r['id'] ?>" class="btn btn-xs btn-secondary">View</a></td>
+        </tr>
+        <?php endforeach; ?>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<?php endif; ?>
+
+<?php require __DIR__ . '/../includes/footer.php'; ?>
