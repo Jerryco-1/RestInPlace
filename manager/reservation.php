@@ -80,3 +80,41 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['_form'] ?? '') === 'reserv
         }
     }
 }
+
+
+
+// ════════════════════════════════════════════════════════════
+// POST: ADD PAYMENT
+// ════════════════════════════════════════════════════════════
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['_form'] ?? '') === 'payment') {
+    csrf_verify();
+    $res_id   = (int)($_POST['reservation_id'] ?? 0);
+    $pay_date = clean($_POST['payment_date']   ?? '');
+    $amount   = (float)($_POST['amount']       ?? 0);
+    $or_no    = clean($_POST['or_number']      ?? '');
+    $pay_note = clean($_POST['pay_notes']      ?? '');
+
+    if (!$res_id || !$pay_date || $amount <= 0) {
+        redirect(BASE_URL . '/manager/reservations.php?action=view&id=' . $res_id, 'error', 'Date and amount are required.');
+    }
+    $res = db_fetch_one('SELECT * FROM reservations WHERE id=?', [$res_id]);
+    if (!$res) redirect(BASE_URL . '/manager/reservations.php', 'error', 'Reservation not found.');
+
+    $db = db();
+    $db->begin_transaction();
+    try {
+        db_query(
+            'INSERT INTO payments (reservation_id,payment_date,amount,or_number,recorded_by,notes) VALUES (?,?,?,?,?,?)',
+            [$res_id, $pay_date, $amount, $or_no, $_SESSION['user_id'], $pay_note]
+        );
+        $new_paid   = $res['amount_paid'] + $amount;
+        $new_status = ($res['status'] === 'pending_payment') ? 'active' : $res['status'];
+        db_query('UPDATE reservations SET amount_paid=?,status=? WHERE id=?', [$new_paid, $new_status, $res_id]);
+        $db->commit();
+        audit_log('add_payment', 'payments', 'Payment of ' . peso($amount) . ' on reservation #' . $res_id);
+        redirect(BASE_URL . '/manager/reservations.php?action=view&id=' . $res_id, 'success', 'Payment of ' . peso($amount) . ' recorded.');
+    } catch (Throwable $e) {
+        $db->rollback();
+        redirect(BASE_URL . '/manager/reservations.php?action=view&id=' . $res_id, 'error', 'Payment save failed: ' . $e->getMessage());
+    }
+}
