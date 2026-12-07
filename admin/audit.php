@@ -7,3 +7,11 @@ require_once __DIR__ . '/../includes/functions.php';
 session_start_safe();
 require_role('admin');
 $page_title = 'Audit Log';
+
+$f_user    = clean($_GET['user']   ?? '');
+$f_module  = clean($_GET['module'] ?? '');
+$f_date    = clean($_GET['date']   ?? '');
+
+$page     = max(1, (int)($_GET['p'] ?? 1));
+$per_page = 50;
+$offset   = ($page - 1) * $per_page;
