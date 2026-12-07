@@ -457,3 +457,74 @@ require __DIR__ . '/../includes/header.php';
 </div>
 
 </div><!-- grid -->
+
+
+
+<?php elseif ($action === 'new' || $action === 'edit'): ?>
+<!-- ══════════════════════════════════════════
+     NEW / EDIT FORM
+════════════════════════════════════════════ -->
+<?php $r = $edit_res ?? []; ?>
+<div class="card">
+  <div class="card-header"><h3><?= $action === 'edit' ? 'Edit Reservation' : 'New Reservation' ?></h3></div>
+  <div class="card-body">
+    <form method="post">
+      <?= csrf_field() ?>
+      <input type="hidden" name="_form" value="reservation">
+      <input type="hidden" name="id" value="<?= h($r['id'] ?? 0) ?>">
+
+      <p style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin-bottom:10px;">Client Details</p>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Full Name *</label>
+          <input type="text" name="client_name" value="<?= h($r['client_name'] ?? '') ?>" required>
+        </div>
+        <div class="form-group">
+          <label>Contact Number</label>
+          <input type="text" name="client_contact" value="<?= h($r['contact_number'] ?? '') ?>">
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" name="client_email" value="<?= h($r['email'] ?? '') ?>">
+        </div>
+        <div class="form-group">
+          <label>Address</label>
+          <input type="text" name="client_address" value="<?= h($r['client_address'] ?? '') ?>">
+        </div>
+      </div>
+
+      <p style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin:18px 0 10px;">Reservation Details</p>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Plot *</label>
+          <select name="plot_id" required>
+            <option value="">— Select Available Plot —</option>
+            <?php foreach ($plots_list as $p): ?>
+              <option value="<?= $p['id'] ?>"
+                      <?= ($r['plot_id'] ?? 0) == $p['id'] ? 'selected' : '' ?>>
+                <?= h($p['plot_code']) ?>
+              </option>
+            <?php endforeach; ?>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Reservation Date *</label>
+          <input type="date" name="reservation_date" value="<?= h($r['reservation_date'] ?? date('Y-m-d')) ?>" required>
+        </div>
+        <div class="form-group">
+          <label>Total Amount (₱) *</label>
+          <input type="number" name="total_amount" value="<?= h($r['total_amount'] ?? '') ?>" step="0.01" min="0.01" required placeholder="Enter agreed amount">
+        </div>
+        <div class="form-group full">
+          <label>Notes</label>
+          <textarea name="notes"><?= h($r['notes'] ?? '') ?></textarea>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Save Reservation</button>
+        <a href="<?= BASE_URL ?>/manager/reservations.php" class="btn btn-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
