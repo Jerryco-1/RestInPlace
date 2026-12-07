@@ -118,3 +118,41 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['_form'] ?? '') === 'paymen
         redirect(BASE_URL . '/manager/reservations.php?action=view&id=' . $res_id, 'error', 'Payment save failed: ' . $e->getMessage());
     }
 }
+
+
+// ════════════════════════════════════════════════════════════
+// POST: RECORD BURIAL
+// ════════════════════════════════════════════════════════════
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['_form'] ?? '') === 'burial') {
+    csrf_verify();
+    $res_id      = (int)($_POST['reservation_id'] ?? 0);
+    $dec_name    = clean($_POST['deceased_name']  ?? '');
+    $death_date  = clean($_POST['death_date']     ?? '');
+    $burial_date = clean($_POST['burial_date']    ?? '');
+    $permit_no   = clean($_POST['permit_no']      ?? '');
+    $svc_notes   = clean($_POST['service_notes']  ?? '');
+
+    if (!$res_id || !$dec_name || !$death_date || !$burial_date) {
+        redirect(BASE_URL . '/manager/reservations.php?action=view&id=' . $res_id, 'error', 'Deceased name, death date, and burial date are required.');
+    }
+    $res = db_fetch_one('SELECT * FROM reservations WHERE id=?', [$res_id]);
+    if (!$res) redirect(BASE_URL . '/manager/reservations.php', 'error', 'Reservation not found.');
+
+    $db = db();
+    $db->begin_transaction();
+    try {
+        db_query(
+            'INSERT INTO burials (reservation_id,plot_id,deceased_name,death_date,burial_date,permit_no,service_notes,recorded_by)
+             VALUES (?,?,?,?,?,?,?,?)',
+            [$res_id, $res['plot_id'], $dec_name, $death_date, $burial_date, $permit_no, $svc_notes, $_SESSION['user_id']]
+        );
+        db_query('UPDATE plots SET status="occupied" WHERE id=?',         [$res['plot_id']]);
+        db_query('UPDATE reservations SET status="completed" WHERE id=?', [$res_id]);
+        $db->commit();
+        audit_log('add_burial', 'burials', 'Burial recorded for ' . $dec_name . ' on reservation #' . $res_id);
+        redirect(BASE_URL . '/manager/reservations.php?action=view&id=' . $res_id, 'success', 'Burial recorded. Plot marked Occupied.');
+    } catch (Throwable $e) {
+        $db->rollback();
+        redirect(BASE_URL . '/manager/reservations.php?action=view&id=' . $res_id, 'error', 'Burial save failed: ' . $e->getMessage());
+    }
+}
