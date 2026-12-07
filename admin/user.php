@@ -1,0 +1,62 @@
+<?php
+require_once __DIR__ . '/../includes/config.php';
+require_once __DIR__ . '/../includes/db.php';
+require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/functions.php';
+
+session_start_safe();
+require_role('admin');
+$page_title = 'User Accounts';
+
+$action = clean($_GET['action'] ?? 'list');
+$id     = (int)($_GET['id'] ?? 0);
+$error  = '';
+
+
+
+// ── Save (add or edit) ───────────────────────────────────────
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['_form'] ?? '') === 'user') {
+    csrf_verify();
+    $post_id   = (int)($_POST['id']        ?? 0);
+    $username  = clean($_POST['username']  ?? '');
+    $full_name = clean($_POST['full_name'] ?? '');
+    $email     = clean($_POST['email']     ?? '');
+    $role      = clean($_POST['role']      ?? 'manager');
+    $is_active = isset($_POST['is_active']) ? 1 : 0;
+    $password  = $_POST['password']  ?? '';
+    $password2 = $_POST['password2'] ?? '';
+
+    if (!$username || !$full_name) {
+        $error = 'Username and full name are required.';
+    } elseif ($password && $password !== $password2) {
+        $error = 'Passwords do not match.';
+    } elseif ($password && strlen($password) < 6) {
+        $error = 'Password must be at least 6 characters.';
+    } else {
+        $existing = db_fetch_one('SELECT id FROM users WHERE username=? AND id != ?', [$username, $post_id]);
+        if ($existing) {
+            $error = 'Username already taken.';
+        } elseif ($post_id) {
+            if ($password) {
+                $hash = password_hash($password, PASSWORD_BCRYPT);
+                db_query('UPDATE users SET username=?,full_name=?,email=?,role=?,is_active=?,password=? WHERE id=?',
+                    [$username,$full_name,$email,$role,$is_active,$hash,$post_id]);
+            } else {
+                db_query('UPDATE users SET username=?,full_name=?,email=?,role=?,is_active=? WHERE id=?',
+                    [$username,$full_name,$email,$role,$is_active,$post_id]);
+            }
+            audit_log('update_user', 'users', 'Updated user #' . $post_id);
+            redirect(BASE_URL . '/admin/users.php', 'success', 'User updated.');
+        } else {
+            if (!$password) {
+                $error = 'Password is required for new users.';
+            } else {
+                $hash = password_hash($password, PASSWORD_BCRYPT);
+                db_query('INSERT INTO users (username,password,full_name,email,role,is_active) VALUES (?,?,?,?,?,?)',
+                    [$username,$hash,$full_name,$email,$role,1]);
+                audit_log('add_user', 'users', 'Added user ' . $username);
+                redirect(BASE_URL . '/admin/users.php', 'success', 'User created.');
+            }
+        }
+    }
+}
