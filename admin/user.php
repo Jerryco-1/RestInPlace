@@ -155,3 +155,51 @@ require __DIR__ . '/../includes/header.php';
   </div>
 </div>
 <?php endif; ?>
+
+
+
+<div class="card">
+  <div class="card-header"><h3>All Users (<?= count($users) ?>)</h3></div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>#</th><th>Username</th><th>Full Name</th><th>Email</th><th>Role</th><th>Status</th><th>Created</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        <?php foreach ($users as $u): ?>
+        <tr>
+          <td><?= $u['id'] ?></td>
+          <td><strong><?= h($u['username']) ?></strong></td>
+          <td><?= h($u['full_name']) ?></td>
+          <td><?= h($u['email'] ?: '—') ?></td>
+          <td>
+            <span class="badge <?= $u['role'] === 'admin' ? 'badge-occupied' : 'badge-info' ?>">
+              <?= ucfirst($u['role']) ?>
+            </span>
+          </td>
+          <td><?= $u['is_active']
+              ? '<span class="badge badge-available">Active</span>'
+              : '<span class="badge badge-secondary">Inactive</span>' ?></td>
+          <td class="nowrap text-muted"><?= fmt_date(substr($u['created_at'], 0, 10)) ?></td>
+          <td class="nowrap">
+            <a href="?action=edit&id=<?= $u['id'] ?>" class="btn btn-xs btn-secondary">Edit</a>
+            <?php if ($u['id'] != $_SESSION['user_id']): ?>
+            <form method="post" style="display:inline;"
+                  onsubmit="return confirm('<?= $u['is_active'] ? 'Deactivate' : 'Activate' ?> user <?= h(addslashes($u['username'])) ?>?')">
+              <?= csrf_field() ?>
+              <input type="hidden" name="_form" value="toggle">
+              <input type="hidden" name="toggle_id" value="<?= $u['id'] ?>">
+              <button type="submit" class="btn btn-xs <?= $u['is_active'] ? 'btn-warning' : 'btn-primary' ?>">
+                <?= $u['is_active'] ? 'Deactivate' : 'Activate' ?>
+              </button>
+            </form>
+            <?php endif; ?>
+          </td>
+        </tr>
+        <?php endforeach; ?>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<?php require __DIR__ . '/../includes/footer.php'; ?>
