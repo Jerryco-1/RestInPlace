@@ -65,3 +65,4 @@ CREATE TABLE IF NOT EXISTS audit_log (
 INSERT INTO users (username, password, full_name, email, role) VALUES
 ('admin', '$2y$10$aDuWQpNwooALJLztZo/m6eU4Wj9g.6YeJG52QQVfRt7VasaxzINu2', 'System Administrator', 'admin@cemetery.local', 'admin'),
 ('manager1', '$2y$10$aDuWQpNwooALJLztZo/m6eU4Wj9g.6YeJG52QQVfRt7VasaxzINu2', 'Maria Santos', 'manager@cemetery.local', 'manager');
+
