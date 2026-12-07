@@ -45,3 +45,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isset($_POST['_delete_plot'])) {
         }
     }
 }
+
+
+
+// ── Delete (admin only, POST + CSRF) ────────────────────────
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['_delete_plot']) && is_admin()) {
+    csrf_verify();
+    $del_id = (int)($_POST['_delete_plot']);
+    db_query('DELETE FROM plots WHERE id=?', [$del_id]);
+    audit_log('delete_plot', 'plots', 'Deleted plot #' . $del_id);
+    redirect(BASE_URL . '/manager/plots.php', 'success', 'Plot deleted.');
+}
