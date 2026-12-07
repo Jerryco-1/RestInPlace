@@ -145,3 +145,44 @@ require __DIR__ . '/../includes/header.php';
     </div>
   </div>
 </form>
+
+
+
+<div class="card">
+  <div class="card-header"><h3>Plot Inventory (<?= count($plots) ?>)</h3></div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Plot Code</th><th>Capacity</th><th>Status</th><th>Notes</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <?php if (!$plots): ?>
+          <tr><td colspan="5" class="text-muted" style="text-align:center;padding:20px;">No plots found.</td></tr>
+        <?php endif; ?>
+        <?php foreach ($plots as $p): ?>
+        <tr>
+          <td><strong><?= h($p['plot_code']) ?></strong></td>
+          <td><?= h($p['capacity']) ?></td>
+          <td><?= plot_status_badge($p['status']) ?></td>
+          <td class="text-muted"><?= h($p['notes'] ?: '—') ?></td>
+          <td class="nowrap">
+            <a href="?action=edit&id=<?= $p['id'] ?>" class="btn btn-xs btn-secondary">Edit</a>
+            <?php if (is_admin()): ?>
+            <form method="post" style="display:inline;"
+                  onsubmit="return confirm('Delete plot <?= h(addslashes($p['plot_code'])) ?>? This cannot be undone.')">
+              <?= csrf_field() ?>
+              <input type="hidden" name="_delete_plot" value="<?= $p['id'] ?>">
+              <button type="submit" class="btn btn-xs btn-danger">Del</button>
+            </form>
+            <?php endif; ?>
+          </td>
+        </tr>
+        <?php endforeach; ?>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<?php require __DIR__ . '/../includes/footer.php'; ?>
