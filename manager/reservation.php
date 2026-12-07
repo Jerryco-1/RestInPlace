@@ -313,3 +313,63 @@ require __DIR__ . '/../includes/header.php';
       </div>
     </div>
   </div>
+
+  
+
+  <!-- Payment history + inline Add Payment -->
+  <div class="card mb-2">
+    <div class="card-header"><h3>Payments</h3></div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Date</th><th>Amount</th><th>OR No.</th><th>Notes</th><th>By</th></tr>
+        </thead>
+        <tbody>
+          <?php if (!$payments_list): ?>
+            <tr><td colspan="5" class="text-muted" style="text-align:center;padding:14px;">No payments yet.</td></tr>
+          <?php endif; ?>
+          <?php foreach ($payments_list as $pay): ?>
+          <tr>
+            <td class="nowrap"><?= fmt_date($pay['payment_date']) ?></td>
+            <td class="nowrap"><strong><?= peso($pay['amount']) ?></strong></td>
+            <td><?= h($pay['or_number'] ?: '—') ?></td>
+            <td><?= h($pay['notes']     ?: '—') ?></td>
+            <td><?= h($pay['recorded_by_name']) ?></td>
+          </tr>
+          <?php endforeach; ?>
+        </tbody>
+      </table>
+    </div>
+
+    <?php if (!in_array($view_res['status'], ['cancelled','completed'])): ?>
+    <div style="padding:16px 20px;border-top:1px solid var(--border);background:#fafafa;">
+      <p style="font-size:13px;font-weight:600;color:var(--brand-dark);margin-bottom:12px;">Add Payment</p>
+      <form method="post">
+        <?= csrf_field() ?>
+        <input type="hidden" name="_form" value="payment">
+        <input type="hidden" name="reservation_id" value="<?= $id ?>">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Date *</label>
+            <input type="date" name="payment_date" value="<?= date('Y-m-d') ?>" required>
+          </div>
+          <div class="form-group">
+            <label>Amount (₱) *</label>
+            <input type="number" name="amount" step="0.01" min="0.01" required placeholder="0.00">
+          </div>
+          <div class="form-group">
+            <label>OR Number</label>
+            <input type="text" name="or_number" placeholder="Official receipt no.">
+          </div>
+          <div class="form-group">
+            <label>Notes</label>
+            <input type="text" name="pay_notes" placeholder="Optional">
+          </div>
+        </div>
+        <div class="form-actions" style="margin-top:12px;padding-top:12px;">
+          <button type="submit" class="btn btn-primary">Save Payment</button>
+        </div>
+      </form>
+    </div>
+    <?php endif; ?>
+  </div>
