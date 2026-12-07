@@ -373,3 +373,62 @@ require __DIR__ . '/../includes/header.php';
     </div>
     <?php endif; ?>
   </div>
+
+  
+
+  <!-- Burial record or Record Burial form -->
+  <?php if ($burial_record): ?>
+  <div class="card">
+    <div class="card-header"><h3>✝ Burial Record</h3></div>
+    <div class="card-body">
+      <div class="form-grid">
+        <div><label>Deceased</label><p><strong><?= h($burial_record['deceased_name']) ?></strong></p></div>
+        <div><label>Death Date</label><p><?= fmt_date($burial_record['death_date']) ?></p></div>
+        <div><label>Burial Date</label><p><?= fmt_date($burial_record['burial_date']) ?></p></div>
+        <div><label>Permit No.</label><p><?= h($burial_record['permit_no'] ?: '—') ?></p></div>
+        <?php if ($burial_record['service_notes']): ?>
+          <div class="full"><label>Service Notes</label><p><?= h($burial_record['service_notes']) ?></p></div>
+        <?php endif; ?>
+      </div>
+    </div>
+  </div>
+
+  <?php elseif (in_array($view_res['status'], ['active','pending_payment'])): ?>
+  <div class="card">
+    <div class="card-header"><h3>✝ Record Burial</h3></div>
+    <div class="card-body">
+      <form method="post">
+        <?= csrf_field() ?>
+        <input type="hidden" name="_form" value="burial">
+        <input type="hidden" name="reservation_id" value="<?= $id ?>">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Deceased Full Name *</label>
+            <input type="text" name="deceased_name" required>
+          </div>
+          <div class="form-group">
+            <label>Death Date *</label>
+            <input type="date" name="death_date" required>
+          </div>
+          <div class="form-group">
+            <label>Burial Date *</label>
+            <input type="date" name="burial_date" value="<?= date('Y-m-d') ?>" required>
+          </div>
+          <div class="form-group">
+            <label>Burial Permit No.</label>
+            <input type="text" name="permit_no" placeholder="BP-2024-XXXX">
+          </div>
+          <div class="form-group full">
+            <label>Service Notes</label>
+            <textarea name="service_notes"></textarea>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Save Burial Record</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <?php endif; ?>
+
+</div><!-- left column -->
