@@ -259,3 +259,57 @@ require __DIR__ . '/../includes/header.php';
 </div>
 
 <?php if ($error): ?><div class="alert alert-error"><?= h($error) ?></div><?php endif; ?>
+
+    
+
+<?php if ($action === 'view' && $view_res): ?>
+<!-- ══════════════════════════════════════════
+     VIEW
+════════════════════════════════════════════ -->
+<div style="display:grid;grid-template-columns:2fr 1fr;gap:20px;">
+<div>
+
+  <!-- Summary -->
+  <div class="card mb-2">
+    <div class="card-header">
+      <h3>Reservation <?= h($view_res['reservation_no']) ?></h3>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <?= reservation_status_badge($view_res['status']) ?>
+        <?php if (!in_array($view_res['status'], ['cancelled','completed'])): ?>
+          <a href="?action=edit&id=<?= $id ?>" class="btn btn-sm btn-secondary">Edit</a>
+        <?php endif; ?>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="form-grid">
+        <div>
+          <label>Client</label>
+          <p><strong><?= h($view_res['client_name']) ?></strong></p>
+          <p class="text-muted">
+            <?= h($view_res['contact_number']) ?>
+            <?php if ($view_res['email']): ?> &middot; <?= h($view_res['email']) ?><?php endif; ?>
+          </p>
+          <?php if ($view_res['client_address']): ?>
+            <p class="text-muted"><?= h($view_res['client_address']) ?></p>
+          <?php endif; ?>
+        </div>
+        <div>
+          <label>Plot</label>
+          <p><strong><?= h($view_res['plot_code']) ?></strong></p>
+        </div>
+        <div><label>Reservation Date</label><p><?= fmt_date($view_res['reservation_date']) ?></p></div>
+        <div><label>Reserved By</label><p><?= h($view_res['reserved_by_name']) ?></p></div>
+        <div><label>Total Amount</label><p><strong><?= peso($view_res['total_amount']) ?></strong></p></div>
+        <div><label>Amount Paid</label><p style="color:#16a34a;"><?= peso($view_res['amount_paid']) ?></p></div>
+        <div>
+          <label>Balance</label>
+          <p style="font-weight:700;color:<?= $view_res['balance'] > 0 ? '#dc2626' : '#16a34a' ?>;">
+            <?= peso($view_res['balance']) ?>
+          </p>
+        </div>
+        <?php if ($view_res['notes']): ?>
+          <div class="full"><label>Notes</label><p><?= h($view_res['notes']) ?></p></div>
+        <?php endif; ?>
+      </div>
+    </div>
+  </div>
