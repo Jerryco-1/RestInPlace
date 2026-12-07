@@ -78,3 +78,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['_form'] ?? '') === 'toggle
     }
     redirect(BASE_URL . '/admin/users.php', 'error', 'Cannot deactivate yourself.');
 }
+
+
+
+$edit_user = null;
+if ($action === 'edit' && $id) {
+    $edit_user = db_fetch_one('SELECT * FROM users WHERE id=?', [$id]);
+}
+
+$users = db_fetch_all('SELECT * FROM users ORDER BY role, full_name');
+
+require __DIR__ . '/../includes/header.php';
+?>
+
+<div class="page-header">
+  <div><h2>User Accounts</h2><p>Manage system users and roles.</p></div>
+  <a href="?action=new" class="btn btn-primary">+ Add User</a>
+</div>
+
+<?php if ($error): ?><div class="alert alert-error"><?= h($error) ?></div><?php endif; ?>
