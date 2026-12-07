@@ -81,3 +81,13 @@ $info = $msg_map[$_GET['msg'] ?? ''] ?? '';
         Sign In
       </button>
     </form>
+
+    
+
+    <p class="text-muted mt-2" style="text-align:center;font-size:11px;">
+      Default credentials: <strong>admin</strong> / <strong>admin123</strong>
+    </p>
+  </div>
+</div>
+</body>
+</html>
