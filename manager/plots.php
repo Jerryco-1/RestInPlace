@@ -56,3 +56,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['_delete_plot']) && is
     audit_log('delete_plot', 'plots', 'Deleted plot #' . $del_id);
     redirect(BASE_URL . '/manager/plots.php', 'success', 'Plot deleted.');
 }
+
+
+
+// ── Fetch for edit ───────────────────────────────────────────
+$edit_plot = null;
+if ($action === 'edit' && $id) {
+    $edit_plot = db_fetch_one('SELECT * FROM plots WHERE id=?', [$id]);
+}
+
+// ── Status filter ────────────────────────────────────────────
+$f_status = clean($_GET['status'] ?? '');
+$where    = '1=1';
+$params   = [];
+if ($f_status) { $where .= ' AND status=?'; $params[] = $f_status; }
+
+$plots = db_fetch_all("SELECT * FROM plots WHERE {$where} ORDER BY plot_code", $params);
+
+require __DIR__ . '/../includes/header.php';
+?>
+
+<div class="page-header">
+  <div><h2>Plots</h2><p>Manage cemetery plot inventory.</p></div>
+  <a href="?action=new" class="btn btn-primary">+ Add Plot</a>
+</div>
+
+<?php if ($error): ?><div class="alert alert-error"><?= h($error) ?></div><?php endif; ?>
