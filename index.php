@@ -1,12 +1,15 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RestInPlace</title>
-</head>
-<body>
-    <h1>Welcome to RestInPlace</h1>
-    
-</body>
-</html>
+<?php
+require_once __DIR__ . '/includes/config.php';
+require_once __DIR__ . '/includes/db.php';
+require_once __DIR__ . '/includes/auth.php';
+require_once __DIR__ . '/includes/functions.php';
+
+session_start_safe();
+
+// Already logged in → go to dashboard
+if (is_logged_in()) {
+    header('Location: ' . BASE_URL . '/dashboard.php');
+    exit;
+}
+
+$error = '';
