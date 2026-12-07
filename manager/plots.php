@@ -82,3 +82,44 @@ require __DIR__ . '/../includes/header.php';
 </div>
 
 <?php if ($error): ?><div class="alert alert-error"><?= h($error) ?></div><?php endif; ?>
+
+    
+
+<?php if ($action === 'new' || $action === 'edit'): ?>
+<div class="card mb-2">
+  <div class="card-header"><h3><?= $action === 'edit' ? 'Edit Plot' : 'Add New Plot' ?></h3></div>
+  <div class="card-body">
+    <?php $p = $edit_plot ?? []; ?>
+    <form method="post">
+      <?= csrf_field() ?>
+      <input type="hidden" name="id" value="<?= h($p['id'] ?? 0) ?>">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Plot Code *</label>
+          <input type="text" name="plot_code" value="<?= h($p['plot_code'] ?? '') ?>" required placeholder="e.g. GL-A-001">
+        </div>
+        <div class="form-group">
+          <label>Capacity</label>
+          <input type="number" name="capacity" value="<?= h($p['capacity'] ?? 1) ?>" min="1">
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select name="status">
+            <?php foreach (['available','reserved','occupied','maintenance'] as $s): ?>
+              <option value="<?= $s ?>" <?= ($p['status'] ?? 'available') === $s ? 'selected' : '' ?>><?= ucfirst($s) ?></option>
+            <?php endforeach; ?>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label>Notes</label>
+          <textarea name="notes"><?= h($p['notes'] ?? '') ?></textarea>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Save Plot</button>
+        <a href="<?= BASE_URL ?>/manager/plots.php" class="btn btn-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+<?php endif; ?>
