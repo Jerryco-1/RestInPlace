@@ -432,3 +432,28 @@ require __DIR__ . '/../includes/header.php';
   <?php endif; ?>
 
 </div><!-- left column -->
+
+
+
+<!-- Right: quick actions -->
+<div>
+  <div class="card">
+    <div class="card-header"><h3>Actions</h3></div>
+    <div class="card-body" style="display:flex;flex-direction:column;gap:8px;">
+      <?php if (!in_array($view_res['status'], ['cancelled','completed'])): ?>
+        <a href="?action=edit&id=<?= $id ?>" class="btn btn-secondary">✏ Edit Reservation</a>
+        <form method="post" onsubmit="return confirm('Cancel this reservation and free the plot?')">
+          <?= csrf_field() ?>
+          <input type="hidden" name="_form" value="cancel">
+          <input type="hidden" name="reservation_id" value="<?= $id ?>">
+          <button type="submit" class="btn btn-danger" style="width:100%;">✕ Cancel Reservation</button>
+        </form>
+      <?php else: ?>
+        <p class="text-muted" style="font-size:12px;">Status: <?= reservation_status_badge($view_res['status']) ?></p>
+      <?php endif; ?>
+      <a href="<?= BASE_URL ?>/manager/reservations.php" class="btn btn-secondary">← Back to list</a>
+    </div>
+  </div>
+</div>
+
+</div><!-- grid -->
