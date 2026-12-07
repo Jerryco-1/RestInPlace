@@ -13,3 +13,19 @@ if (is_logged_in()) {
 }
 
 $error = '';
+
+
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $username = clean($_POST['username'] ?? '');
+    $password = $_POST['password'] ?? '';
+
+    if (!$username || !$password) {
+        $error = 'Please enter both username and password.';
+    } elseif (!auth_login($username, $password)) {
+        $error = 'Invalid username or password, or account is inactive.';
+    } else {
+        header('Location: ' . BASE_URL . '/dashboard.php');
+        exit;
+    }
+}
