@@ -20,7 +20,7 @@ function nav_link(string $href, string $icon, string $label): string {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title><?= h($page_title ?? 'Dashboard') ?> — <?= APP_NAME ?></title>
-<link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/style.css">
+<link rel="stylesheet" href="<?= BASE_URL ?>/assets/style.css">
 </head>
 <body>
 

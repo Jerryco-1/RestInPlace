@@ -83,11 +83,6 @@ require __DIR__ . '/includes/header.php';
           <td><?= h($r['client_name']) ?></td>
           <td class="nowrap"><?= h($r['plot_code']) ?></td>
           <td class="nowrap"><?= fmt_date($r['reservation_date']) ?></td>
-          <td class="nowrap"><?= peso($r['total_amount']) ?></td>
-          <td class="nowrap">
-            <?= $r['balance'] > 0
-              ? '<span style="color:#dc2626;">' . peso($r['balance']) . '</span>'
-              : '<span style="color:#16a34a;">Paid</span>' ?>
           </td>
           <td><?= reservation_status_badge($r['status']) ?></td>
         </tr>
