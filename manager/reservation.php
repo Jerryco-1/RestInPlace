@@ -13,16 +13,12 @@ $id     = (int)($_GET['id'] ?? 0);
 $error  = '';
 
 
-
-// ════════════════════════════════════════════════════════════
 // POST: NEW / EDIT RESERVATION
-// ════════════════════════════════════════════════════════════
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['_form'] ?? '') === 'reservation') {
     csrf_verify();
     $post_id    = (int)($_POST['id']               ?? 0);
     $plot_id    = (int)($_POST['plot_id']          ?? 0);
     $res_date   = clean($_POST['reservation_date'] ?? '');
-    $total      = (float)($_POST['total_amount']   ?? 0);
     $notes      = clean($_POST['notes']            ?? '');
     $cl_name    = clean($_POST['client_name']      ?? '');
     $cl_contact = clean($_POST['client_contact']   ?? '');
@@ -82,47 +78,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['_form'] ?? '') === 'reserv
 }
 
 
-
-// ════════════════════════════════════════════════════════════
-// POST: ADD PAYMENT
-// ════════════════════════════════════════════════════════════
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['_form'] ?? '') === 'payment') {
-    csrf_verify();
-    $res_id   = (int)($_POST['reservation_id'] ?? 0);
-    $pay_date = clean($_POST['payment_date']   ?? '');
-    $amount   = (float)($_POST['amount']       ?? 0);
-    $or_no    = clean($_POST['or_number']      ?? '');
-    $pay_note = clean($_POST['pay_notes']      ?? '');
-
-    if (!$res_id || !$pay_date || $amount <= 0) {
-        redirect(BASE_URL . '/manager/reservations.php?action=view&id=' . $res_id, 'error', 'Date and amount are required.');
-    }
-    $res = db_fetch_one('SELECT * FROM reservations WHERE id=?', [$res_id]);
-    if (!$res) redirect(BASE_URL . '/manager/reservations.php', 'error', 'Reservation not found.');
-
-    $db = db();
-    $db->begin_transaction();
-    try {
-        db_query(
-            'INSERT INTO payments (reservation_id,payment_date,amount,or_number,recorded_by,notes) VALUES (?,?,?,?,?,?)',
-            [$res_id, $pay_date, $amount, $or_no, $_SESSION['user_id'], $pay_note]
-        );
-        $new_paid   = $res['amount_paid'] + $amount;
-        $new_status = ($res['status'] === 'pending_payment') ? 'active' : $res['status'];
-        db_query('UPDATE reservations SET amount_paid=?,status=? WHERE id=?', [$new_paid, $new_status, $res_id]);
-        $db->commit();
-        audit_log('add_payment', 'payments', 'Payment of ' . peso($amount) . ' on reservation #' . $res_id);
-        redirect(BASE_URL . '/manager/reservations.php?action=view&id=' . $res_id, 'success', 'Payment of ' . peso($amount) . ' recorded.');
-    } catch (Throwable $e) {
-        $db->rollback();
-        redirect(BASE_URL . '/manager/reservations.php?action=view&id=' . $res_id, 'error', 'Payment save failed: ' . $e->getMessage());
-    }
-}
-
-
-// ════════════════════════════════════════════════════════════
 // POST: RECORD BURIAL
-// ════════════════════════════════════════════════════════════
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['_form'] ?? '') === 'burial') {
     csrf_verify();
     $res_id      = (int)($_POST['reservation_id'] ?? 0);
@@ -158,10 +114,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['_form'] ?? '') === 'burial
 }
 
 
-
-// ════════════════════════════════════════════════════════════
 // POST: CANCEL
-// ════════════════════════════════════════════════════════════
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['_form'] ?? '') === 'cancel') {
     csrf_verify();
     $res_id = (int)($_POST['reservation_id'] ?? 0);
@@ -170,16 +123,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['_form'] ?? '') === 'cancel
         db_query('UPDATE reservations SET status="cancelled" WHERE id=?', [$res_id]);
         db_query('UPDATE plots SET status="available" WHERE id=?', [$res['plot_id']]);
         audit_log('cancel_reservation', 'reservations', 'Cancelled reservation #' . $res_id);
-        redirect(BASE_URL . '/manager/reservations.php', 'success', 'Reservation cancelled.');
+        redirect(BASE_URL . '/manager/reservation.php', 'success', 'Reservation cancelled.');
     }
     redirect(BASE_URL . '/manager/reservations.php', 'error', 'Cannot cancel this reservation.');
 }
 
 
-
-// ════════════════════════════════════════════════════════════
 // LOAD DATA for VIEW / EDIT
-// ════════════════════════════════════════════════════════════
 $view_res      = null;
 $payments_list = [];
 $burial_record = null;
@@ -263,9 +213,7 @@ require __DIR__ . '/../includes/header.php';
     
 
 <?php if ($action === 'view' && $view_res): ?>
-<!-- ══════════════════════════════════════════
-     VIEW
-════════════════════════════════════════════ -->
+<!--  VIEW -->
 <div style="display:grid;grid-template-columns:2fr 1fr;gap:20px;">
 <div>
 
@@ -278,6 +226,7 @@ require __DIR__ . '/../includes/header.php';
         <?php if (!in_array($view_res['status'], ['cancelled','completed'])): ?>
           <a href="?action=edit&id=<?= $id ?>" class="btn btn-sm btn-secondary">Edit</a>
         <?php endif; ?>
+
       </div>
     </div>
     <div class="card-body">
@@ -299,83 +248,10 @@ require __DIR__ . '/../includes/header.php';
         </div>
         <div><label>Reservation Date</label><p><?= fmt_date($view_res['reservation_date']) ?></p></div>
         <div><label>Reserved By</label><p><?= h($view_res['reserved_by_name']) ?></p></div>
-        <div><label>Total Amount</label><p><strong><?= peso($view_res['total_amount']) ?></strong></p></div>
-        <div><label>Amount Paid</label><p style="color:#16a34a;"><?= peso($view_res['amount_paid']) ?></p></div>
-        <div>
-          <label>Balance</label>
-          <p style="font-weight:700;color:<?= $view_res['balance'] > 0 ? '#dc2626' : '#16a34a' ?>;">
-            <?= peso($view_res['balance']) ?>
-          </p>
-        </div>
-        <?php if ($view_res['notes']): ?>
-          <div class="full"><label>Notes</label><p><?= h($view_res['notes']) ?></p></div>
-        <?php endif; ?>
       </div>
     </div>
   </div>
-
   
-
-  <!-- Payment history + inline Add Payment -->
-  <div class="card mb-2">
-    <div class="card-header"><h3>Payments</h3></div>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr><th>Date</th><th>Amount</th><th>OR No.</th><th>Notes</th><th>By</th></tr>
-        </thead>
-        <tbody>
-          <?php if (!$payments_list): ?>
-            <tr><td colspan="5" class="text-muted" style="text-align:center;padding:14px;">No payments yet.</td></tr>
-          <?php endif; ?>
-          <?php foreach ($payments_list as $pay): ?>
-          <tr>
-            <td class="nowrap"><?= fmt_date($pay['payment_date']) ?></td>
-            <td class="nowrap"><strong><?= peso($pay['amount']) ?></strong></td>
-            <td><?= h($pay['or_number'] ?: '—') ?></td>
-            <td><?= h($pay['notes']     ?: '—') ?></td>
-            <td><?= h($pay['recorded_by_name']) ?></td>
-          </tr>
-          <?php endforeach; ?>
-        </tbody>
-      </table>
-    </div>
-
-    <?php if (!in_array($view_res['status'], ['cancelled','completed'])): ?>
-    <div style="padding:16px 20px;border-top:1px solid var(--border);background:#fafafa;">
-      <p style="font-size:13px;font-weight:600;color:var(--brand-dark);margin-bottom:12px;">Add Payment</p>
-      <form method="post">
-        <?= csrf_field() ?>
-        <input type="hidden" name="_form" value="payment">
-        <input type="hidden" name="reservation_id" value="<?= $id ?>">
-        <div class="form-grid">
-          <div class="form-group">
-            <label>Date *</label>
-            <input type="date" name="payment_date" value="<?= date('Y-m-d') ?>" required>
-          </div>
-          <div class="form-group">
-            <label>Amount (₱) *</label>
-            <input type="number" name="amount" step="0.01" min="0.01" required placeholder="0.00">
-          </div>
-          <div class="form-group">
-            <label>OR Number</label>
-            <input type="text" name="or_number" placeholder="Official receipt no.">
-          </div>
-          <div class="form-group">
-            <label>Notes</label>
-            <input type="text" name="pay_notes" placeholder="Optional">
-          </div>
-        </div>
-        <div class="form-actions" style="margin-top:12px;padding-top:12px;">
-          <button type="submit" class="btn btn-primary">Save Payment</button>
-        </div>
-      </form>
-    </div>
-    <?php endif; ?>
-  </div>
-
-  
-
   <!-- Burial record or Record Burial form -->
   <?php if ($burial_record): ?>
   <div class="card">
@@ -385,7 +261,6 @@ require __DIR__ . '/../includes/header.php';
         <div><label>Deceased</label><p><strong><?= h($burial_record['deceased_name']) ?></strong></p></div>
         <div><label>Death Date</label><p><?= fmt_date($burial_record['death_date']) ?></p></div>
         <div><label>Burial Date</label><p><?= fmt_date($burial_record['burial_date']) ?></p></div>
-        <div><label>Permit No.</label><p><?= h($burial_record['permit_no'] ?: '—') ?></p></div>
         <?php if ($burial_record['service_notes']): ?>
           <div class="full"><label>Service Notes</label><p><?= h($burial_record['service_notes']) ?></p></div>
         <?php endif; ?>
@@ -413,14 +288,6 @@ require __DIR__ . '/../includes/header.php';
           <div class="form-group">
             <label>Burial Date *</label>
             <input type="date" name="burial_date" value="<?= date('Y-m-d') ?>" required>
-          </div>
-          <div class="form-group">
-            <label>Burial Permit No.</label>
-            <input type="text" name="permit_no" placeholder="BP-2024-XXXX">
-          </div>
-          <div class="form-group full">
-            <label>Service Notes</label>
-            <textarea name="service_notes"></textarea>
           </div>
         </div>
         <div class="form-actions">
@@ -461,9 +328,7 @@ require __DIR__ . '/../includes/header.php';
 
 
 <?php elseif ($action === 'new' || $action === 'edit'): ?>
-<!-- ══════════════════════════════════════════
-     NEW / EDIT FORM
-════════════════════════════════════════════ -->
+<!--NEW / EDIT FORM -->
 <?php $r = $edit_res ?? []; ?>
 <div class="card">
   <div class="card-header"><h3><?= $action === 'edit' ? 'Edit Reservation' : 'New Reservation' ?></h3></div>
@@ -510,15 +375,6 @@ require __DIR__ . '/../includes/header.php';
         <div class="form-group">
           <label>Reservation Date *</label>
           <input type="date" name="reservation_date" value="<?= h($r['reservation_date'] ?? date('Y-m-d')) ?>" required>
-        </div>
-        <div class="form-group">
-          <label>Total Amount (₱) *</label>
-          <input type="number" name="total_amount" value="<?= h($r['total_amount'] ?? '') ?>" step="0.01" min="0.01" required placeholder="Enter agreed amount">
-        </div>
-        <div class="form-group full">
-          <label>Notes</label>
-          <textarea name="notes"><?= h($r['notes'] ?? '') ?></textarea>
-        </div>
       </div>
 
       <div class="form-actions">
@@ -532,9 +388,7 @@ require __DIR__ . '/../includes/header.php';
 
 
 <?php else: ?>
-<!-- ══════════════════════════════════════════
-     LIST
-════════════════════════════════════════════ -->
+<!-- LIST -->
 <form method="get" class="filter-bar">
   <div class="form-group">
     <label>Search</label>
@@ -544,9 +398,6 @@ require __DIR__ . '/../includes/header.php';
     <label>Status</label>
     <select name="status">
       <option value="">All</option>
-      <?php foreach (['pending_payment','active','completed','cancelled'] as $s): ?>
-        <option value="<?= $s ?>" <?= $f_status === $s ? 'selected' : '' ?>><?= ucfirst(str_replace('_',' ',$s)) ?></option>
-      <?php endforeach; ?>
     </select>
   </div>
   <div class="form-group" style="justify-content:flex-end;">
@@ -575,11 +426,7 @@ require __DIR__ . '/../includes/header.php';
           <td><?= h($r['client_name']) ?></td>
           <td class="nowrap"><?= h($r['plot_code']) ?></td>
           <td class="nowrap"><?= fmt_date($r['reservation_date']) ?></td>
-          <td class="nowrap"><?= peso($r['total_amount']) ?></td>
           <td class="nowrap">
-            <?= $r['balance'] > 0
-              ? '<span style="color:#dc2626;">' . peso($r['balance']) . '</span>'
-              : '<span style="color:#16a34a;">Paid</span>' ?>
           </td>
           <td><?= reservation_status_badge($r['status']) ?></td>
           <td><a href="?action=view&id=<?= $r['id'] ?>" class="btn btn-xs btn-secondary">View</a></td>

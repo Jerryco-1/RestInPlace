@@ -7,14 +7,14 @@ require_once __DIR__ . '/includes/functions.php';
 session_start_safe();
 $page_title = 'Dashboard';
 
-// ── Stats ────────────────────────────────────────────────────
+// ── Stats ─
 $plot_stats = db_fetch_one('
     SELECT
         SUM(status = "available")  AS available,
         SUM(status = "reserved")   AS reserved,
         SUM(status = "occupied")   AS occupied
     FROM plots
-');
+'); 
 
 $recent_reservations = db_fetch_all('
     SELECT r.id, r.reservation_no, r.reservation_date, r.status, r.total_amount, r.balance,
@@ -34,7 +34,7 @@ require __DIR__ . '/includes/header.php';
     <h2>Dashboard</h2>
     <p>Welcome back, <?= h($user['full_name']) ?> (<?= ucfirst(h($user['role'])) ?>)</p>
   </div>
-  <a href="<?= BASE_URL ?>/manager/reservations.php?action=new" class="btn btn-primary">+ New Reservation</a>
+  <a href="<?= BASE_URL ?>/manager/reservation.php?action=new" class="btn btn-primary">+ New Reservation</a>
 </div>
 
 <!-- 3 stat cards -->
@@ -60,7 +60,7 @@ require __DIR__ . '/includes/header.php';
 <div class="card">
   <div class="card-header">
     <h3>Recent Reservations</h3>
-    <a href="<?= BASE_URL ?>/manager/reservations.php" class="btn btn-sm btn-secondary">View all</a>
+    <a href="<?= BASE_URL ?>/manager/reservation.php" class="btn btn-sm btn-secondary">View all</a>
   </div>
   <div class="table-wrap">
     <table>
@@ -76,7 +76,7 @@ require __DIR__ . '/includes/header.php';
         <?php foreach ($recent_reservations as $r): ?>
         <tr>
           <td class="nowrap">
-            <a href="<?= BASE_URL ?>/manager/reservations.php?action=view&id=<?= $r['id'] ?>">
+            <a href="<?= BASE_URL ?>/manager/reservation.php?action=view&id=<?= $r['id'] ?>">
               <?= h($r['reservation_no']) ?>
             </a>
           </td>
