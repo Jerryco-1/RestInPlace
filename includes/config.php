@@ -20,6 +20,12 @@ define('BASE_URL', 'http://localhost/cemeterytest');
 // Session lifetime (seconds)
 define('SESSION_LIFETIME', 3600);
 
+// ---- Google OAuth ----
+
+define('GOOGLE_CLIENT_ID',     $_ENV['GOOGLE_CLIENT_ID']     ?? '');
+define('GOOGLE_CLIENT_SECRET', $_ENV['GOOGLE_CLIENT_SECRET'] ?? '');
+define('GOOGLE_REDIRECT_URI',  $_ENV['GOOGLE_REDIRECT_URI']  ?? BASE_URL . '/auth/google-callback.php');
+
 
 // Timezone
 date_default_timezone_set('Asia/Manila');
