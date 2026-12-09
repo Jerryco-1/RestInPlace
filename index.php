@@ -31,7 +31,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Login — <?= APP_NAME ?></title>
-<link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/style.css">
+<link rel="stylesheet" href="<?= BASE_URL ?>/assets/style.css">
 </head>
 <body>
 <div class="login-wrap">
@@ -69,12 +69,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         Sign In
       </button>
     </form>
-
-    
-
-    <p class="text-muted mt-2" style="text-align:center;font-size:11px;">
-      Default credentials: <strong>admin</strong> / <strong>admin123</strong>
-    </p>
   </div>
 </div>
 </body>

@@ -17,7 +17,7 @@ $plot_stats = db_fetch_one('
 '); 
 
 $recent_reservations = db_fetch_all('
-    SELECT r.id, r.reservation_no, r.reservation_date, r.status, r.total_amount, r.balance,
+    SELECT r.id, r.reservation_no, r.reservation_date, r.status,
            c.full_name AS client_name, p.plot_code
     FROM   reservations r
     JOIN   clients c ON c.id = r.client_id
@@ -34,7 +34,7 @@ require __DIR__ . '/includes/header.php';
     <h2>Dashboard</h2>
     <p>Welcome back, <?= h($user['full_name']) ?> (<?= ucfirst(h($user['role'])) ?>)</p>
   </div>
-  <a href="<?= BASE_URL ?>/manager/reservation.php?action=new" class="btn btn-primary">+ New Reservation</a>
+  <a href="<?= BASE_URL ?>/manager/reservations.php?action=new" class="btn btn-primary">+ New Reservation</a>
 </div>
 
 <!-- 3 stat cards -->
@@ -60,13 +60,17 @@ require __DIR__ . '/includes/header.php';
 <div class="card">
   <div class="card-header">
     <h3>Recent Reservations</h3>
-    <a href="<?= BASE_URL ?>/manager/reservation.php" class="btn btn-sm btn-secondary">View all</a>
+    <a href="<?= BASE_URL ?>/manager/reservations.php" class="btn btn-sm btn-secondary">View all</a>
   </div>
   <div class="table-wrap">
     <table>
       <thead>
         <tr>
-          <th>Res. No.</th><th>Client</th><th>Plot</th><th>Date</th><th>Total</th><th>Balance</th><th>Status</th>
+          <th>Reservation No.</th>
+          <th>Client</th>
+          <th>Plot</th>
+          <th>Date</th>
+          <th>Status</th>
         </tr>
       </thead>
       <tbody>
@@ -76,7 +80,7 @@ require __DIR__ . '/includes/header.php';
         <?php foreach ($recent_reservations as $r): ?>
         <tr>
           <td class="nowrap">
-            <a href="<?= BASE_URL ?>/manager/reservation.php?action=view&id=<?= $r['id'] ?>">
+            <a href="<?= BASE_URL ?>/manager/reservations.php?action=view&id=<?= $r['id'] ?>">
               <?= h($r['reservation_no']) ?>
             </a>
           </td>
