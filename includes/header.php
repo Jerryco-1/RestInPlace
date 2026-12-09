@@ -20,7 +20,7 @@ function nav_link(string $href, string $icon, string $label): string {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title><?= h($page_title ?? 'Dashboard') ?> — <?= APP_NAME ?></title>
-<link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/style.css">
+<link rel="stylesheet" href="<?= BASE_URL ?>/assets/style.css">
 </head>
 <body>
 
@@ -32,16 +32,16 @@ function nav_link(string $href, string $icon, string $label): string {
   </div>
 
   <nav class="topnav-links">
-    <?= nav_link(BASE_URL . '/dashboard.php', '🏠', 'Dashboard') ?>
+    <?= nav_link(BASE_URL . '/dashboard.php', '', 'Dashboard') ?>
 
     <?php if (is_manager()): ?>
-      <?= nav_link(BASE_URL . '/manager/plots.php',        '🗺', 'Plots') ?>
-      <?= nav_link(BASE_URL . '/manager/reservations.php', '📋', 'Reservations') ?>
+      <?= nav_link(BASE_URL . '/manager/plots.php',        '', 'Plots') ?>
+      <?= nav_link(BASE_URL . '/manager/reservations.php', '', 'Reservations') ?>
     <?php endif; ?>
 
     <?php if (is_admin()): ?>
-      <?= nav_link(BASE_URL . '/admin/users.php', '👥', 'Users') ?>
-      <?= nav_link(BASE_URL . '/admin/audit.php', '📜', 'Audit Log') ?>
+      <?= nav_link(BASE_URL . '/admin/users.php', '', 'Users') ?>
+      <?= nav_link(BASE_URL . '/admin/audit.php', '', 'Audit Log') ?>
     <?php endif; ?>
   </nav>
 

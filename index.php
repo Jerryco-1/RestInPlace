@@ -1,9 +1,28 @@
 <?php
-require_once __DIR__ . '/vendor/autoload.php';
+require_once __DIR__ . '/includes/config.php';
+require_once __DIR__ . '/includes/db.php';
+require_once __DIR__ . '/includes/auth.php';
+require_once __DIR__ . '/includes/functions.php';
 
-$dotenv = Dotenv\Dotenv::createImmutable(__DIR__);
-$dotenv->load();
+session_start_safe();
 
+if (is_logged_in()) {
+    header('Location: ' . BASE_URL . '/dashboard.php');
+    exit;
+}
+
+$error = '';
+$info  = ($_GET['msg'] ?? '') === 'session_expired' ? 'Your session expired. Please sign in again.' : '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $username = clean($_POST['username'] ?? '');
+    $password = $_POST['password'] ?? '';
+    if (auth_login($username, $password)) {
+        header('Location: ' . BASE_URL . '/dashboard.php');
+        exit;
+    }
+    $error = 'Invalid username or password.';
+}
 ?>
 
 <!DOCTYPE html>
