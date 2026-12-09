@@ -1,42 +1,10 @@
 <?php
-require_once __DIR__ . '/includes/config.php';
-require_once __DIR__ . '/includes/db.php';
-require_once __DIR__ . '/includes/auth.php';
-require_once __DIR__ . '/includes/functions.php';
+require_once __DIR__ . '/vendor/autoload.php';
 
-session_start_safe();
-
-// Already logged in → go to dashboard
-if (is_logged_in()) {
-    header('Location: ' . BASE_URL . '/dashboard.php');
-    exit;
-}
-
-$error = '';
-
-
-
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $username = clean($_POST['username'] ?? '');
-    $password = $_POST['password'] ?? '';
-
-    if (!$username || !$password) {
-        $error = 'Please enter both username and password.';
-    } elseif (!auth_login($username, $password)) {
-        $error = 'Invalid username or password, or account is inactive.';
-    } else {
-        header('Location: ' . BASE_URL . '/dashboard.php');
-        exit;
-    }
-}
-
-
-
-$msg_map = [
-    'session_expired' => 'Your session expired. Please log in again.',
-];
-$info = $msg_map[$_GET['msg'] ?? ''] ?? '';
+$dotenv = Dotenv\Dotenv::createImmutable(__DIR__);
+$dotenv->load();
 ?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -91,3 +59,4 @@ $info = $msg_map[$_GET['msg'] ?? ''] ?? '';
 </div>
 </body>
 </html>
+
