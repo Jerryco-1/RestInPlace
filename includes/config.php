@@ -13,5 +13,12 @@ define('BASE_URL', 'http://localhost/cemeterytest');
 // Session lifetime (seconds)
 define('SESSION_LIFETIME', 3600);
 
+// config/config.php
+
+define('DB_HOST', $_ENV['DB_HOST']);
+define('DB_NAME', $_ENV['DB_NAME']);
+define('DB_USER', $_ENV['DB_USER']);
+define('DB_PASS', $_ENV['DB_PASS']);
+
 // Timezone
 date_default_timezone_set('Asia/Manila');
