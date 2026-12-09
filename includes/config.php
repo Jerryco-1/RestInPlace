@@ -5,6 +5,13 @@ define('DB_USER', 'root');
 define('DB_PASS', '');
 define('DB_NAME', 'cemetery_db');
 
+// config/config.php
+
+define('DB_HOST', $_ENV['DB_HOST']);
+define('DB_NAME', $_ENV['DB_NAME']);
+define('DB_USER', $_ENV['DB_USER']);
+define('DB_PASS', $_ENV['DB_PASS']);
+
 // Application settings
 define('APP_NAME', 'Cemetery Reservation System');
 define('APP_VERSION', '1.0.0');
@@ -13,12 +20,6 @@ define('BASE_URL', 'http://localhost/restinplace'); // Update this to your actua
 // Session lifetime (seconds)
 define('SESSION_LIFETIME', 3600);
 
-// config/config.php
-
-define('DB_HOST', $_ENV['DB_HOST']);
-define('DB_NAME', $_ENV['DB_NAME']);
-define('DB_USER', $_ENV['DB_USER']);
-define('DB_PASS', $_ENV['DB_PASS']);
 
 // Timezone
 date_default_timezone_set('Asia/Manila');
