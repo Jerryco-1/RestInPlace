@@ -24,8 +24,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['_form'] ?? '') === 'reserv
     $cl_email   = clean($_POST['client_email']     ?? '');
     $cl_address = clean($_POST['client_address']   ?? '');
 
-    if (!$cl_name || !$plot_id || !$res_date || $total <= 0) {
-        $error = 'Client name, plot, date, and total amount are required.';
+    if (!$cl_name || !$plot_id || !$res_date <= 0) {
+        $error = 'Client name, plot and date are required.';
     } else {
         if ($post_id) {
             $res = db_fetch_one('SELECT * FROM reservations WHERE id=?', [$post_id]);
@@ -36,7 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['_form'] ?? '') === 'reserv
                 );
                 db_query(
                     'UPDATE reservations SET plot_id=?,reservation_date=?,total_amount=?,notes=? WHERE id=?',
-                    [$plot_id, $res_date, $total, $notes, $post_id]
+                    [$plot_id, $res_date, $notes, $post_id]
                 );
                 audit_log('update_reservation', 'reservations', 'Updated reservation #' . $post_id);
                 redirect(BASE_URL . '/manager/reservations.php?action=view&id=' . $post_id, 'success', 'Reservation updated.');
@@ -65,7 +65,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['_form'] ?? '') === 'reserv
                 db_query(
                     'INSERT INTO reservations (reservation_no,client_id,plot_id,reserved_by,reservation_date,total_amount,amount_paid,status,notes)
                      VALUES (?,?,?,?,?,?,0,"pending_payment",?)',
-                    [$res_no, $client_id, $plot_id, $_SESSION['user_id'], $res_date, $total, $notes]
+                    [$res_no, $client_id, $plot_id, $_SESSION['user_id'], $res_date, $notes]
                 );
                 $new_id = db_last_id();
                 db_query('UPDATE plots SET status="reserved" WHERE id=?', [$plot_id]);
