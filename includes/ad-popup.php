@@ -18,7 +18,6 @@ if (empty($_SESSION['user_id'])) return;
     <div style="background:linear-gradient(135deg,#1a3a2a 0%,#2d6a4f 60%,#40916c 100%);padding:32px 28px 24px;text-align:center;position:relative;overflow:hidden;">
       <div style="position:absolute;top:-30px;left:-30px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.06);"></div>
       <div style="position:absolute;bottom:-20px;right:-20px;width:90px;height:90px;border-radius:50%;background:rgba(255,255,255,.06);"></div>
-      <div style="font-size:40px;margin-bottom:10px;">⚰</div>
       <h2 style="color:#fff;font-size:20px;font-weight:800;margin:0 0 6px;letter-spacing:.01em;">Funeral Homes</h2>
       <p style="color:#a7f3d0;font-size:13px;margin:0;">A place of peace, dignity, and remembrance.</p>
     </div>
@@ -51,7 +50,6 @@ if (empty($_SESSION['user_id'])) return;
         </a>
       </div>
     </div>
-
   </div>
 </div>
 
@@ -63,7 +61,7 @@ if (empty($_SESSION['user_id'])) return;
 
 <script>
 (function () {
-  const INTERVAL = 10000;  // ms between popups
+  const INTERVAL = 3000; 
 
   const overlay  = document.getElementById('ad-overlay');
   const box      = document.getElementById('ad-box');

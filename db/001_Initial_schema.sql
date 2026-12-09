@@ -1,6 +1,3 @@
-CREATE DATABASE IF NOT EXISTS cemetery_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE cemetery_db;
-
 -- USERS & ROLES
 CREATE TABLE IF NOT EXISTS users (
     id          INT AUTO_INCREMENT PRIMARY KEY,
@@ -13,7 +10,6 @@ CREATE TABLE IF NOT EXISTS users (
     created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
-
 
 -- PLOTS / NICHES
 CREATE TABLE IF NOT EXISTS plots (
@@ -36,9 +32,7 @@ CREATE TABLE IF NOT EXISTS reservations (
     plot_id         INT          NOT NULL,
     reserved_by     INT          NOT NULL COMMENT 'users.id',
     reservation_date DATE        NOT NULL,
-    status          ENUM('pending_payment','active','cancelled','completed') NOT NULL DEFAULT 'pending_payment',
-    total_amount    DECIMAL(12,2) NOT NULL DEFAULT 0.00,
-    amount_paid     DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+    status          ENUM('active','cancelled','completed') NOT NULL DEFAULT 'active',
     balance         DECIMAL(12,2) GENERATED ALWAYS AS (total_amount - amount_paid) STORED,
     notes           TEXT,
     created_at      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,

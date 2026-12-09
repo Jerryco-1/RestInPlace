@@ -1,6 +1,4 @@
-/* =====================================================
-   Cemetery Reservation System — Global Stylesheet
-   ===================================================== */
+/* RestInPlace: Cemetery Reservation System */
 
 :root {
   --brand-dark:   #1a3a2a;
@@ -34,14 +32,11 @@ a:hover { text-decoration: underline; }
 /* ── Layout ── */
 .layout { display: flex; min-height: 100vh; }
 
-/* ══════════════════════════════════════════════════
-   TOP NAVBAR
-══════════════════════════════════════════════════ */
+/* TOP NAVBAR */
 .topnav {
   position: sticky;
   top: 0;
   z-index: 100;
-  background: var(--brand-dark);
   display: flex;
   align-items: center;
   gap: 0;
