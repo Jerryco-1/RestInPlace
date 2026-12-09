@@ -8,7 +8,7 @@ define('DB_NAME', 'cemetery_db');
 // Application settings
 define('APP_NAME', 'Cemetery Reservation System');
 define('APP_VERSION', '1.0.0');
-define('BASE_URL', 'http://localhost/cemeterytest');
+define('BASE_URL', 'http://localhost/restinplace'); // Update this to your actual base URL
 
 // Session lifetime (seconds)
 define('SESSION_LIFETIME', 3600);

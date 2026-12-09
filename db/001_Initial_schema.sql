@@ -5,10 +5,8 @@ COLLATE utf8mb4_unicode_ci;
 
 USE cemetery_db;
 
--- =====================================================
--- USERS & ROLES
--- =====================================================
 
+-- USERS & ROLES
 CREATE TABLE IF NOT EXISTS users (
     id          INT AUTO_INCREMENT PRIMARY KEY,
     username    VARCHAR(60) NOT NULL UNIQUE,
@@ -23,10 +21,7 @@ CREATE TABLE IF NOT EXISTS users (
 ) ENGINE=InnoDB;
 
 
--- =====================================================
 -- PLOTS / NICHES
--- =====================================================
-
 CREATE TABLE IF NOT EXISTS plots (
     id          INT AUTO_INCREMENT PRIMARY KEY,
     plot_code   VARCHAR(30) NOT NULL UNIQUE,
@@ -51,19 +46,13 @@ CREATE TABLE IF NOT EXISTS plots (
 ) ENGINE=InnoDB;
 
 
--- =====================================================
 -- CLIENTS
--- =====================================================
-
 CREATE TABLE IF NOT EXISTS clients (
     id INT AUTO_INCREMENT PRIMARY KEY
 ) ENGINE=InnoDB;
 
 
--- =====================================================
 -- RESERVATIONS
--- =====================================================
-
 CREATE TABLE IF NOT EXISTS reservations (
     id              INT AUTO_INCREMENT PRIMARY KEY,
     reservation_no  VARCHAR(30) NOT NULL UNIQUE,
@@ -100,10 +89,7 @@ CREATE TABLE IF NOT EXISTS reservations (
 ) ENGINE=InnoDB;
 
 
--- =====================================================
 -- AUDIT LOG
--- =====================================================
-
 CREATE TABLE IF NOT EXISTS audit_log (
     id          INT AUTO_INCREMENT PRIMARY KEY,
     user_id     INT,
@@ -120,11 +106,8 @@ CREATE TABLE IF NOT EXISTS audit_log (
 ) ENGINE=InnoDB;
 
 
--- =====================================================
 -- DEFAULT USERS
 -- Password hash retained from your original code
--- =====================================================
-
 INSERT INTO users
 (username, password, full_name, email, role)
 VALUES
