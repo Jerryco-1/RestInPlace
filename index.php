@@ -69,9 +69,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         Sign In
       </button>
     </form>
-  </div>
-</div>
-
+    
  <!-- ADD THIS OUTSIDE THE FORM -->
     <hr>
     <a href="<?= BASE_URL ?>/auth/google-redirect.php"
@@ -84,6 +82,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <?php if (($_GET['error'] ?? '') === 'oauth'): ?>
         <p style="color:red;">Google sign-in failed. Please try again.</p>
     <?php endif; ?>
+    
+  </div>
+</div>
+
 
 </body>
 </html>
