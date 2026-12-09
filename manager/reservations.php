@@ -19,7 +19,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['_form'] ?? '') === 'reserv
     $post_id    = (int)($_POST['id']               ?? 0);
     $plot_id    = (int)($_POST['plot_id']          ?? 0);
     $res_date   = clean($_POST['reservation_date'] ?? '');
-    $notes      = clean($_POST['notes']            ?? '');
     $cl_name    = clean($_POST['client_name']      ?? '');
     $cl_contact = clean($_POST['client_contact']   ?? '');
     $cl_email   = clean($_POST['client_email']     ?? '');
